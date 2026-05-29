@@ -1,0 +1,2 @@
+1. For future courses, recording the lectures, specifically the audio, and transcribing them would be a great way to build the knowledge base.
+2. The chatbot is instructed via a "System Prompt" to never give the code or the final answer. But it is important to figure out how to prevent the users from **jailbreaking** the chatbot to get the final answer.
