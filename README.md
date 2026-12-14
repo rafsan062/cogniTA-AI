@@ -1,0 +1,77 @@
+# CogniTA AI
+
+Socratic teaching assistant for Seattle University CPSC 5310 Machine Learning.
+
+This repository is the V1 development baseline as of 14 December 2026. The working branch is `main`, tracking `origin/main` at `https://github.com/rafsan062/cogniTA-AI.git`.
+
+## Status
+
+A Streamlit demo tutors from curated Markdown. The Winter 2026 Canvas export has been inspected, and a 25-page extraction experiment has been run. An automated cartridge ingestion engine is not implemented, and experiment 01 did not choose an extractor.
+
+## Objectives
+
+- Ingest the Canvas course while keeping answer keys, prior-term leftovers, and other private files out of the student index.
+- Answer from course material, with citations, and teach by asking rather than handing over solutions.
+- Keep course files, credentials, and generated indexes out of Git.
+
+## Current capabilities
+
+The demo in `demo_project/` loads Markdown from `course/processed/` and `course/raw/canvas/`, chunks it by heading and slide, embeds it, and retrieves the top 3 chunks from ChromaDB. The default models are Ollama `embeddinggemma` and `qwen3.5:4b`. `EMBED_BACKEND=fastembed` uses `BAAI/bge-small-en-v1.5`. `LLM_BACKEND=groq` uses Groq. One Socratic system prompt is implemented.
+
+The demo does not read the IMS Common Cartridge or PDFs. Its course folder is a small curated Week 1 set, separate from `data/extracted_course`.
+
+Experiment 01 compared PyMuPDF native text extraction with Docling’s standard PDF pipeline on 25 lecture pages. Both finished every sample. The report is `docs/experiments/experiment_01/experiment_01_report.md`. Raw outputs stay under `data/experiments/`.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `demo_project/` | Tutor application and tests |
+| `experiments/` | Experiment scripts and pinned environments |
+| `data/` | Private course export, analysis, samples, and raw results. Git-ignored. |
+| `docs/design-docs/` | Current architecture and decision status |
+| `docs/archive/preliminary-design/` | Earlier design notes, kept unchanged |
+| `docs/research/literature_review/` | 14 December 2026 reviews |
+| `docs/experiments/experiment_01/` | Experiment 01 report |
+| `docs/development_log.md` | What has been completed |
+
+## Development workflow
+
+Install the demo dependencies into a virtual environment and run the app from `demo_project/`:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cd demo_project
+streamlit run app.py
+```
+
+Local defaults expect Ollama. For Groq, copy `demo_project/.env.example` to a git-ignored `.env` or to Streamlit secrets. Do not commit a real API key.
+
+Offline tests, from `demo_project/`:
+
+```bash
+python -m unittest tests.test_ingestion tests.test_chunking tests.test_socratic.PromptTests tests.test_socratic.TutorTests tests.test_backends.BackendSelectionTests
+```
+
+## Outstanding checks
+
+These tests were not run for this baseline:
+
+- `tests.test_retrieval` and `tests.test_socratic.LiveTutorTest` call Ollama against the local course Markdown.
+- `tests.test_backends.FastEmbedIndexTests` downloads the FastEmbed model.
+
+This machine also has two ignored environments. `./venv` is Python 3.14.5 and already has the demo packages. `./.venv` is Python 3.14.0 and does not. The commands above create or reuse `.venv`. If that directory already exists without the demo packages, install into it or remove it before creating a new one. The experiment environment is separate: `experiments/document_processing/.venv` (Python 3.13).
+
+The document-processing experiment uses its own environment so it does not change the demo dependencies:
+
+```bash
+uv venv --python 3.13 experiments/document_processing/.venv
+uv pip install --python experiments/document_processing/.venv/bin/python -r experiments/document_processing/requirements.txt
+experiments/document_processing/.venv/bin/python experiments/document_processing/run_experiment_01.py
+```
+
+## What stays out of Git
+
+`.gitignore` excludes `data/`, demo course files under `demo_project/course/raw/` and `demo_project/course/processed/` (the `.gitkeep` remains), `.env`, Streamlit `secrets.toml`, virtual environments, Chroma storage, `ideas-notebook/`, `untitled folder/`, and the team-lead registration PDF. Canonical literature copies live in `docs/research/literature_review/`. Third-party paper PDFs stay in the local `untitled folder/`.

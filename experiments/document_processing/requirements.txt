@@ -1,0 +1,5 @@
+# Isolated environment for document-processing experiments.
+# Create with: uv venv --python 3.13 experiments/document_processing/.venv
+# Install with: uv pip install --python experiments/document_processing/.venv/bin/python -r experiments/document_processing/requirements.txt
+pymupdf==2.2
+docling==2.159.0

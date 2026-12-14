@@ -1,6 +1,7 @@
 # Environments
 .env
 .venv
+**/.streamlit/secrets.toml
 env/
 venv/
 ENV/
@@ -19,6 +20,30 @@ __pycache__/
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# Data
+# Data — private course materials stay untracked:
+# the Canvas export, its analysis, and derived document-processing samples.
 data/
-storage/
+data/extracted_course/
+data/experiments/
+
+# Course-derived pages do not belong under experiments/ (code and config only).
+experiments/document_processing/samples/
+experiments/document_processing/*.pdf
+experiments/document_processing/sample_manifest.md
+
+# Demo course files stay local. Keep the processed-directory placeholder.
+demo_project/course/raw/
+demo_project/course/processed/*
+!demo_project/course/processed/.gitkeep
+
+# Generated indexes. Directory placeholders stay trackable.
+**/storage/**
+!**/storage/**/
+!**/storage/**/.gitkeep
+
+# Local copies and third-party papers. Canonical reviews are in docs/research/.
+ideas-notebook/
+untitled folder/
+
+# Personal documents
+Team Lead Registration Form*.pdf

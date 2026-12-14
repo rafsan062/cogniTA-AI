@@ -1,23 +1,45 @@
+# CogniTA AI V1 — architecture baseline
 
-### 1. RAG (Retrieval-Augmented Generation)
-*   **Course Knowledge Base:** Collect all course materials (PDFs of slides, lecture transcripts, assignments, and even past forum posts from Canvas).
-*   **Vector Database:** Convert the documents into "embeddings" (mathematical representations of meaning) using an embedding model (like OpenAI’s `text-embedding-3-small` or open-source ones like `HuggingFace`). These are stored in a database like **Pinecone, Weaviate, or ChromaDB**.
-*   **Retrieval Loop:** When the query is like, *"How do I implement a Random Forest?"*, the system would searche the vector database for the most relevant chunks of your ML course slides.
-*   **The Prompt:** The system sends a prompt to the LLM  that says: *"You are a teaching assistant for the SeattleU ML course. Based on these specific lecture notes [Retrieved Context], answer the student's question. Do not give the direct answer; guide them."*
+14 December 2026. This file describes what is in the repository now. Earlier architecture sketches are archived in `docs/archive/preliminary-design/`. Decision status is in `design_decisions.md`.
 
-### 2. Pedagogical Guardrails
-*   **Socratic Method:** The chatbot is instructed via a "System Prompt" to never give the code or the final answer. Instead, it asks: *"What do you think that error message is telling you?"* or *"How would you describe the logic of your loop in plain English?"*
-*   **Contextual Awareness:** It knows where the student is in the course. It won't use advanced concepts (like Neural Networks) to explain a basic linear regression problem if the student hasn't reached that module yet.
-*   **Multi-Platform Access:** The chatbot cannot live inside the IDE (like VS Code) as an extension. We can try to include it in Jupyter Notebook or Google Colab as an extension but can  always be accessed on the course website, so help is always 24/7.
+CogniTA AI V1 is the course tutor and Canvas ingestion effort for Seattle University CPSC 5310 Machine Learning. An automated cartridge ingestion engine is not implemented yet. A Streamlit demo tutors from curated Markdown. A separate document-processing experiment has compared two PDF extractors on 25 lecture pages.
 
-### 3. Using Prompts for Grading (Process-Based Assessment)
-From **Result-Based Grading** (is the answer right?) to **Process-Based Grading** (did they think through it correctly?).
-*   **Transcript Analysis:** Professors can use an LLM to analyze the *logs* of a student's conversation with the chatbot. The LLM can "grade" whether the student was asking high-quality questions or just "fishing" for answers.
-*   **Feedback Loops:** A dashboard for the professor to see what students are struggling with in real-time. If 20 students ask the chatbot about "gradient descent" on Tuesday, the professor knows they need to re-explain it on Thursday.
+## Repository layout
 
-### 4. The Tech Stack
-*   **Backend:** Python (FastAPI or Flask) is the industry standard for LLM apps.
-*   **Orchestration:** **LangChain** or **LlamaIndex**. These are libraries that "glue" the LLM, the database, and your logic together.
-*   **LLM API:** OpenAI (GPT-4o) is the easiest to start with, but you could explore **Ollama** if you want to run a model (like Llama 3) locally on SeattleU servers for privacy.
-*   **Vector DB:** **ChromaDB** (open source/local) or **Pinecone** (cloud).
-*   **Frontend:** A simple React web app or even a Discord/Slack bot for the students.
+| Path | Role |
+| --- | --- |
+| `demo_project/` | Working tutor. Untracked. Reads Markdown only. |
+| `data/` | Private course material. Git-ignored. Canvas export, export analysis, experiment samples, and raw experiment outputs. |
+| `experiments/` | Reusable experiment code and pinned environments. |
+| `docs/` | Architecture, decisions, literature, experiment reports, and the development log. |
+
+## Implemented demo
+
+`demo_project/app.py` is a Streamlit chat UI. On startup it builds a ChromaDB index from Markdown under `course/processed/` and `course/raw/canvas/`.
+
+| Piece | What the code does |
+| --- | --- |
+| Ingestion | `tutor/ingestion.py` loads `.md` and `.markdown` files. It does not read the IMS Common Cartridge or PDFs. |
+| Chunking | `tutor/chunking.py` splits Markdown into heading sections, merges neighboring sections that share a slide, page, or topic, and splits oversized sections. Default budgets are 500 target tokens, 600 maximum, and 150 minimum, using 3.9 characters per token measured against `qwen3.5:4b`. |
+| Embeddings | `tutor/embeddings.py`. Default is Ollama `embeddinggemma`. `EMBED_BACKEND=fastembed` uses `BAAI/bge-small-en-v1.5`. Each backend has its own Chroma directory. |
+| Retrieval | `tutor/retrieval.py` stores chunks in ChromaDB and returns the top 3. |
+| Generation | `tutor/llm.py`. Default is Ollama `qwen3.5:4b` with thinking off. `LLM_BACKEND=groq` uses Groq and `openai/gpt-oss-120b` unless `GROQ_MODEL` overrides it. |
+| Tutoring | `tutor/socratic.py` uses one Socratic system prompt: short replies, one open question, citations to retrieved course material, and a direct answer for simple course facts. |
+| Dependencies | Root `requirements.txt`: Streamlit 1.66.1, Groq 1.7.0, FastEmbed 0.9.1, ChromaDB 1.5.9, Ollama 0.6.3. |
+
+The demo course folder holds a small set of curated Markdown files and three Week 1 PDFs. It is not the full Canvas export.
+
+The literature synthesis discusses Grounded, Transparent, and Socratic modes. The demo implements the single Socratic prompt above.
+
+## Course export, inspected
+
+`data/extracted_course` is an IMS Common Cartridge 1.1 export of CPSC 5310 01 26WQ (Canvas course 1631927), exported 2026-12-01. The inspection write-up is `data/canvas_export_analysis.md`. No ingestion code consumes that cartridge yet.
+
+## Document-processing experiment
+
+`experiments/document_processing/run_experiment_01.py` runs in its own Python 3.13 environment (`experiments/document_processing/.venv`, pins in `experiments/document_processing/requirements.txt`). It does not import the demo.
+
+- Approach A: PyMuPDF `Page.get_text`, sorted, with no OCR and no layout model.
+- Approach B: Docling `StandardPdfPipeline` (Heron layout, TableFormer accurate, RapidOCR). Formula enrichment, picture description, chart extraction, and the VLM pipeline were off.
+
+Samples, the manifest, and raw outputs stay under `data/experiments/document_processing/`. The report is in `docs/experiments/experiment_01/`.

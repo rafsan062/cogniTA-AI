@@ -1,0 +1,6 @@
+[server]
+headless = true
+folderWatchBlacklist = ["demo_project/storage"]
+
+[browser]
+gatherUsageStats = false

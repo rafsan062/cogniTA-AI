@@ -1,8 +1,5 @@
-llama-index
-llama-index-llms-ollama
-llama-index-embeddings-huggingface
-python-dotenv
-llama-parse
-
-docling
-llama-index-readers-docling
+streamlit==1.66.1
+groq==1.7.0
+fastembed==0.9.1
+chromadb==1.5.9
+ollama==0.6.3

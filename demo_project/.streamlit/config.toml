@@ -1,0 +1,6 @@
+[server]
+headless = true
+folderWatchBlacklist = ["storage"]
+
+[browser]
+gatherUsageStats = false
