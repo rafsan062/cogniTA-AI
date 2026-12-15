@@ -14,6 +14,7 @@
 - The Canvas export and the demo were left unmodified by the export inspection, the sample export, and experiment 01.
 - Experiment 01 compared PyMuPDF native text extraction with Docling’s standard PDF pipeline on the 25 samples. VLM processing was left out of that run. Configuration, versions, timings, and observed issues are in `docs/experiments/experiment_01/experiment_01_report.md`.
 - The 25 samples are single pages from lecture PDFs linked from published Canvas pages. Selection covered 4 text-heavy slides, 5 equation slides, 5 graphs, 4 diagrams, 3 tables, and 4 mixed pages, after programmatic scoring of 585 pages in 15 linked decks and a visual check. The manifest is `data/experiments/document_processing/sample_manifest.md`.
+- **Canvas Ingestion Engine (V1 Stages 1–5):** Implemented as an independently testable Pydantic v2 library under `src/cognita/ingestion/canvas/` (`docs/design-docs/canvas_ingestion_design.md`), decoupled from PDF/Office extractors, LLMs, vector stores, and UI frameworks. Finalized V1 scope includes active Canvas pages, published assignment instructions (with merged rubric criteria), and active `.pdf`, `.pptx`, `.doc`, and `.docx` documents; excludes discussions, announcements, standalone images (while preserving embedded educational visuals on included pages/assignments), `.ipynb`, `.csv`/`.tsv`/`.xlsx`, `.zip`, unpublished items, gradebook placeholders, and calendar events. Quizzes, exams, solutions/answer keys, and ambiguous unlinked (`TIER_4`) instructional documents fail closed (`NEEDS_REVIEW`, `effective_included=False`) and require explicit hash-verified instructor overrides (`OverrideManifest`). Raw QTI answer keys, quiz access codes, and conferencing/shared invite secrets are stripped/redacted before downstream export; restricted taint propagates across SHA-256 duplicate aliases and neutralizes embedded links/visuals. Incremental ingestion and concrete AI model integration behind `ContentClassifier` are explicitly deferred for V1.
 
 ## Implemented in the demo
 
@@ -36,9 +37,9 @@ The 14 December literature reviews propose further pilots (a 24-page sample, 30 
 
 ## Pending investigations
 
-- An ingestion engine for the Common Cartridge, including the placeholder, duplicate, hidden-file, and answer-key behavior described in `data/canvas_export_analysis.md`.
+- **Canvas ingestion follow-ups:** Multi-course validation across diverse Canvas exports (`files_only` layouts, QTI 2.1, heavy `.doc`/`.docx`/`.pptx`), optional AI-backed `ContentClassifier` integration for `TIER_4` document and embedded-visual triage, downstream handoff to the document-processing/chunking pipeline, and future incremental re-ingestion. (Deterministic V1 Stages 1–5 are implemented and validated; see `docs/design-docs/canvas_ingestion_design.md`.)
 - Which extractor, if either, should feed the tutor. Experiment 01 recorded failures for both PyMuPDF and Docling and did not choose one.
-- Formula recognition, picture description, and any other VLM stage. They were explicitly off in experiment 01.
+- Formula recognition, picture description, and chart extraction as a V1 stage. Experiment 01 left them off. Experiment 01B has a partial formula run only: CodeFormulaV2 fell back to CPU, the batch was stopped during S07, and picture description and chart extraction are still open. See `docs/experiments/experiment_01b/experiment_01b_report.md`.
 - Whether the demo’s Markdown chunking, embeddings, and top-3 retrieval are sufficient once real slide text is indexed.
 - The three tutoring modes named in the literature synthesis. The demo implements one Socratic prompt.
 - Jailbreak resistance and process-based grading, which appear only in the archived notes.

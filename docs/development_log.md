@@ -57,6 +57,43 @@ The shareable report omits slide wording and cell values. Those remain only in t
 
 No method was selected. Raw outputs remain in `data/experiments/document_processing/results/experiment_01/`. The report copy used for this baseline is `docs/experiments/experiment_01/experiment_01_report.md`.
 
+## Experiment 01B
+
+**Status: formula enrichment partial. Picture description and chart extraction not finished.**
+
+Script: `experiments/document_processing/run_experiment_01b.py`, same Python 3.13 environment and Docling 2.159.0 pin as Experiment 01. No new packages. `mlx-vlm` and `bitsandbytes` are unavailable. Remote services stay off.
+
+Formula enrichment uses `docling-project/CodeFormulaV2` through the Transformers engine on CPU. AUTO_INLINE found no MLX export, then dropped MPS because that engine only lists CPU, CUDA, and XPU. Generation was about 0.8 tokens/s, roughly a minute per formula crop. That CPU decode is the bottleneck. Experiment 01 left `<!-- formula-not-decoded -->` on these pages; the completed enriched files no longer contain that placeholder.
+
+The formula work is three separate runs, recorded in `docs/experiments/experiment_01b/experiment_01b_report.md` and in git-ignored `formula_recovered_timings.json`:
+
+- Smoke S05, 101.1 s including model download, peak RSS 1241 MiB. Its metrics file is still `formula_metrics.json`. The Markdown was later overwritten.
+- Uninstrumented file births for S06, S07, and S08 between the smoke test and the next batch. No elapsed times. A process check did not confirm the writer. S07 and S08 on disk are these files.
+- Instrumented batch, 16:09–16:15. S05 71.7 s and S06 200.5 s, then the process stopped during a 5-crop CPU batch on S07. Exit code unknown. One leaked semaphore at shutdown. S09 and S23–S25 were not started.
+
+Accuracy against the page images: S05’s single loss formula matches the slide apart from split identifier tokens. S06 attaches the linear kernel formula to the polynomial section and collapses that formula’s left-hand side; the radial-basis formula matches. S07 duplicates the sigmoid, drops one partial, and emits a truncated product with unbalanced delimiters. S08 recovers the residual-sum formulas, drops the leading factor of the normal equation on a clipped scan line, and flattens inline hats in the prose.
+
+`formula.log` stopped after nine lines. Flushing that file on the OneDrive tree raised `OSError: [Errno 11] Resource deadlock avoided`. The terminal still received the messages, each with a logging traceback. The script now logs under `/tmp/cognita_experiment_01b/` and writes metrics after every sample.
+
+Picture description and chart extraction are next, one feasibility sample each (S15, then S10), before the remaining samples. The chart model is a 4B vision model and may run out of memory on this 16 GB machine.
+
+## Canvas Ingestion & Content Selection Engine (V1 Stages 1–5)
+
+**Status: Stages 1–5 deterministic pipeline implemented and validated on `feat/canvas-ingestion-engine`. Pluggable AI `ContentClassifier` model integration and incremental ingestion are deferred.**
+
+Package: `src/cognita/ingestion/canvas/` (`pyproject.toml`, Pydantic v2 contracts). Full architecture, V1 scope, validation counts, and limitations are documented in `docs/design-docs/canvas_ingestion_design.md` and `src/cognita/ingestion/canvas/README.md`.
+
+- **Implemented stages:**
+  - **Stage 1 (`extractor.py`):** Safe `.imscc` ZIP and directory extraction with zip-slip/symlink/zip-bomb defenses, SHA-256 content-addressed blob staging (`<workspace>/blobs/`), exact + NFC Unicode path indexing (`U+202F`, trailing spaces), magic-byte MIME detection (`.doc`, `.docx`, `.pptx`, `.pdf`), and read-only nested `.zip` central-directory peeks without unpacking.
+  - **Stage 2 (`parsers/`):** XXE-safe (`defusedxml`), namespace-tolerant parsing of manifest, course settings, modules, assignment groups, rubrics, files visibility metadata, calendar events, wiki pages, assignments, quizzes/QTI (stripping `<access_code>` and `<resprocessing>`/`<respcondition>`/`<itemfeedback>`), and tri-ID discussions/announcements.
+  - **Stage 3 (`graph.py`):** HTML link resolution (`$IMS-CC-FILEBASE$`, `$WIKI_REFERENCE$`, `$CANVAS_OBJECT_REFERENCE$`), Outlook Safe Link unwrapping, conferencing/shared-token redaction across attributes and text nodes, `EmbeddedVisualRef` preservation with decorative vs. educational hints, BFS reachability (`TIER_0_ROOT`–`TIER_5_UNPUBLISHED`), `course_layout_profile` detection, `-N` sibling linking, and SHA-256 deduplication merging multi-parent provenance.
+  - **Stage 4 (`selection.py`, `classifier.py`):** Deterministic V1 content selection (`.pdf`, `.pptx`, `.doc`, `.docx`, active pages, published assignments with merged rubrics), duplicate-alias taint propagation, restricted/excluded link and visual neutralization (zero dangling `cognita://` URIs), fail-closed `NEEDS_REVIEW` queue with advisory signals (`STALE_COURSE_OR_TERM_SIGNAL`, `SUPERSEDED_SIBLING_COPY`), hash-verified `OverrideManifest` (`explicit_restricted_approval=True` for restricted items), and decoupled `ContentClassifier` `Protocol` + `NoOpClassifier`.
+  - **Stage 5 (`export.py`, `pipeline.py`):** Belt-and-suspenders export safety checks (`ExportSafetyError`) and versioned outputs (`manifest.v1.json`, `canvas_native.v1.jsonl`, `course_graph.v1.json`, `review_queue.v1.json`, `exclusion_audit.v1.json`, `diagnostics.v1.json`) via `ingest_canvas_course()`.
+- **Tests & real-export validation:**
+  - `tests/canvas_ingestion/`: **30/30 passing** (`0.79s` on Python 3.14, pytest 9.2).
+  - Validated end-to-end against the local 446 MiB Canvas `.imscc` export (~1.7–1.9s, identical parity with `data/extracted_course/`): 454 evaluated items → 90 `AUTO_INCLUDE` (31 wiki pages, 37 assignments, 22 deduplicated file assets; 15 embedded visuals preserved), 116 `NEEDS_REVIEW` (8 quizzes, 12 restricted exam/solution docs, 96 unlinked `TIER_4` docs), 248 `AUTO_EXCLUDE` (including 13 restricted notebooks/archives caught via filename and nested ZIP central-directory peek). Verified 0 secret/answer-key leaks, 10 active units with restricted links neutralized, and 0 dangling `cognita://` URIs across all 6 emitted artifacts.
+- **Limitations & outstanding tasks:** Generic OS/camera image filenames (`Screenshot ...png`, `IMG_....jpg`) conservatively default to `POTENTIALLY_EDUCATIONAL`; unlinked non-instructional PDFs in `TIER_4` require review; heuristic role labels are advisory; concrete AI `ContentClassifier` model integration, multi-course validation, downstream pipeline/UI wiring, and incremental ingestion remain open.
+
 ## Documentation baseline
 
 **Status: completed for this reorganization.** `docs/design-docs/architecture.md` and `design_decisions.md` replace the archived sketches as the current baseline. Literature copies are in `docs/research/literature_review/`. The originals in `ideas-notebook/Literature Review/` were left in place. `README.md` describes the demo, the experiment, and the local workflow. `.gitignore` also excludes demo course files, local research copies, third-party paper PDFs, and the team-lead registration form.

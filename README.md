@@ -6,7 +6,7 @@ This repository is the V1 development baseline as of 14 December 2026. The worki
 
 ## Status
 
-A Streamlit demo tutors from curated Markdown. The Winter 2026 Canvas export has been inspected, and a 25-page extraction experiment has been run. An automated cartridge ingestion engine is not implemented, and experiment 01 did not choose an extractor.
+A Streamlit demo tutors from curated Markdown. The Winter 2026 Canvas export has been inspected, a 25-page extraction experiment (Experiment 01) and a partial formula-enrichment follow-up (Experiment 01B) have been run, and the deterministic V1 **Canvas Ingestion & Content Selection Engine** (Stages 1–5) is implemented and validated under `src/cognita/ingestion/canvas/`. Experiment 01 did not yet choose a PDF extractor, and AI-assisted classification model integration for Canvas ingestion is deferred behind the pluggable `ContentClassifier` protocol.
 
 ## Objectives
 
@@ -20,12 +20,14 @@ The demo in `demo_project/` loads Markdown from `course/processed/` and `course/
 
 The demo does not read the IMS Common Cartridge or PDFs. Its course folder is a small curated Week 1 set, separate from `data/extracted_course`.
 
-Experiment 01 compared PyMuPDF native text extraction with Docling’s standard PDF pipeline on 25 lecture pages. Both finished every sample. The report is `docs/experiments/experiment_01/experiment_01_report.md`. Raw outputs stay under `data/experiments/`.
+Experiment 01 compared PyMuPDF native text extraction with Docling’s standard PDF pipeline on 25 lecture pages. Both finished every sample. The report is `docs/experiments/experiment_01/experiment_01_report.md`. Experiment 01B is a partial follow-up on Docling formula enrichment; picture description and chart extraction are not finished. That report is `docs/experiments/experiment_01b/experiment_01b_report.md`. Raw outputs stay under `data/experiments/`.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
+| `src/cognita/ingestion/canvas/` | Course-agnostic Canvas IMS CC ingestion & content selection library (V1 Stages 1–5) |
+| `tests/canvas_ingestion/` | Synthetic unit and integration tests for the Canvas ingestion engine (30 tests) |
 | `demo_project/` | Tutor application and tests |
 | `experiments/` | Experiment scripts and pinned environments |
 | `data/` | Private course export, analysis, samples, and raw results. Git-ignored. |
@@ -33,6 +35,7 @@ Experiment 01 compared PyMuPDF native text extraction with Docling’s standard 
 | `docs/archive/preliminary-design/` | Earlier design notes, kept unchanged |
 | `docs/research/literature_review/` | 14 December 2026 reviews |
 | `docs/experiments/experiment_01/` | Experiment 01 report |
+| `docs/experiments/experiment_01b/` | Experiment 01B report (formula partial) |
 | `docs/development_log.md` | What has been completed |
 
 ## Development workflow
