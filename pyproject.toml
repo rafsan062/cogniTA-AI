@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cognita-canvas-ingestion"
+version = "0.1.0"
+description = "Course-agnostic Canvas IMS Common Cartridge ingestion and content selection engine for CogniTA AI V1."
+readme = "src/cognita/ingestion/canvas/README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "defusedxml>=0.7.1",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "filetype>=1.2.0",
+    "markdownify>=0.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

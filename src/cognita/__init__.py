@@ -1,0 +1,1 @@
+"""CogniTA AI core package."""
