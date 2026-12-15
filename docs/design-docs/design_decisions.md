@@ -39,7 +39,7 @@ The 14 December literature reviews propose further pilots (a 24-page sample, 30 
 
 - **Canvas ingestion follow-ups:** Multi-course validation across diverse Canvas exports (`files_only` layouts, QTI 2.1, heavy `.doc`/`.docx`/`.pptx`), optional AI-backed `ContentClassifier` integration for `TIER_4` document and embedded-visual triage, downstream handoff to the document-processing/chunking pipeline, and future incremental re-ingestion. (Deterministic V1 Stages 1–5 are implemented and validated; see `docs/design-docs/canvas_ingestion_design.md`.)
 - Which extractor, if either, should feed the tutor. Experiment 01 recorded failures for both PyMuPDF and Docling and did not choose one.
-- Formula recognition, picture description, and chart extraction as a V1 stage. Experiment 01 left them off. Experiment 01B has a partial formula run only: CodeFormulaV2 fell back to CPU, the batch was stopped during S07, and picture description and chart extraction are still open. See `docs/experiments/experiment_01b/experiment_01b_report.md`.
+- Formula recognition, picture description, and chart extraction as a V1 stage. Experiment 01 left them off. Experiment 01B stopped early: CodeFormulaV2 ran on CPU and saved S05–S08, with split tokens and broken math on the harder pages; picture description was stopped during S15 with no output; chart extraction was not started. See `docs/experiments/experiment_01b/experiment_01b_report.md`.
 - Whether the demo’s Markdown chunking, embeddings, and top-3 retrieval are sufficient once real slide text is indexed.
 - The three tutoring modes named in the literature synthesis. The demo implements one Socratic prompt.
 - Jailbreak resistance and process-based grading, which appear only in the archived notes.

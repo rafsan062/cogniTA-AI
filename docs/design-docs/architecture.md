@@ -42,4 +42,4 @@ The literature synthesis discusses Grounded, Transparent, and Socratic modes. Th
 - Approach A: PyMuPDF `Page.get_text`, sorted, with no OCR and no layout model.
 - Approach B: Docling `StandardPdfPipeline` (Heron layout, TableFormer accurate, RapidOCR). Formula enrichment, picture description, chart extraction, and the VLM pipeline were off.
 
-Samples, the manifest, and raw outputs stay under `data/experiments/document_processing/`. The report is in `docs/experiments/experiment_01/`.
+Samples, the manifest, and raw outputs stay under `data/experiments/document_processing/`. The Experiment 01 report is in `docs/experiments/experiment_01/`. Experiment 01B (`experiments/document_processing/run_experiment_01b.py`, report in `docs/experiments/experiment_01b/`) turned formula enrichment, picture description, and chart extraction on one at a time. That run is partial: formula outputs exist for four pages, picture description was stopped before it wrote a page, and chart extraction was not started.

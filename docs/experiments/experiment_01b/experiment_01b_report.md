@@ -55,6 +55,47 @@ Compared with the sample page images. Experiment 01 had left `<!-- formula-not-d
 
 No formula run was treated as a reason to select an extractor.
 
-## Picture description and chart extraction
+## Picture description
 
-**Status: not run yet in this report.** Feasibility is one sample each before the rest of the list: S15 for picture description (`HuggingFaceTB/SmolVLM-256M-Instruct`) and S10 for chart extraction (`ibm-granite/granite-vision-4.1-4b`). Chart extraction turns picture classification on inside the pipeline even when that flag stays false on the options object. The 4B chart model at the default scale is a memory risk on 16 GB; an out-of-memory failure will be recorded and will not be replaced with a paid API.
+**Status: stopped during the S15 feasibility sample. No Markdown or JSON was written. The other picture samples were not started.**
+
+Preset repository `HuggingFaceTB/SmolVLM-256M-Instruct`. `do_picture_description` true. Formula enrichment, chart extraction, picture classification, and code enrichment stayed false. The run began at 16:21:59 and the process was gone at 16:23:32. Exit code unknown. Shutdown warned of one leaked semaphore.
+
+`AUTO_INLINE` logged that MLX is not available on Apple Silicon and selected Transformers. `mlx-vlm` is not installed. This is a different fallback from CodeFormulaV2, which has no MLX export; SmolVLM has an MLX export that this environment did not load. Transformers then removed MPS, because its supported devices are CPU, CUDA, and XPU, and loaded the model on CPU. Download took 69.72 s. Weight load took 0.23 s. Generation had just started on one image with `max_new_tokens` 200 when the process stopped, about 15 seconds later. No tokens/s measurement was recorded.
+
+Local leftovers: `picture_metadata.json` and `picture.log`. There is no `picture_metrics.json` and no `picture/` output directory. The live log for this run was under `/tmp/cognita_experiment_01b/picture.log` and was copied into the results directory after the stop. Quality and hallucinations cannot be judged from this sample.
+
+## Chart extraction
+
+**Status: not started.**
+
+The default preset is `ibm-granite/granite-vision-4.1-4b`. Enabling chart extraction also turns picture classification on inside the pipeline even when `do_picture_classification` stays false on the options object. The planned feasibility sample was S10. It was not run. On this 16 GB machine the 4B model, loaded beside the layout models at the default chart scale, may run out of memory. That failure was not observed, because the process never started. A later run must not replace an out-of-memory result with a paid API. `enable_remote_services` stays false.
+
+## Logging failure
+
+`formula.log` in the results directory kept only the first nine lines of the 16:09 batch. Flushing that file on the OneDrive tree raised `OSError: [Errno 11] Resource deadlock avoided`. The same errno appeared earlier on `.git/COMMIT_EDITMSG`. The 15:44 batch hit the same flush error on almost every log record. Messages still reached the terminal, each followed by a logging traceback, and conversion continued. The results log is not a complete record. Timings above were taken from the terminal logs and from `formula_metrics.json`.
+
+The script now writes the live log under `/tmp/cognita_experiment_01b/`, copies it into the results directory after each finished sample, and writes metrics after each sample. A later invocation merges new sample records into `{feature}_metrics.json` and also writes that invocation alone under `results/experiment_01b/runs/`, so a resume does not drop samples already stored in the metrics file. These interrupted runs used the previous script, so they do not have `runs/` files.
+
+## How to resume
+
+Run one feature process at a time, from the repository root, with the experiment virtualenv. Do not install `mlx-vlm` or a paid client as part of repeating these runs. Do not re-run S05–S08 unless a new timed copy is required: S05 and S06 on disk are the 16:09 batch, and S07 and S08 are the 15:44 batch.
+
+```bash
+experiments/document_processing/.venv/bin/python experiments/document_processing/run_experiment_01b.py --feature formula --only S09 S23 S24 S25
+experiments/document_processing/.venv/bin/python experiments/document_processing/run_experiment_01b.py --feature picture --only S15
+experiments/document_processing/.venv/bin/python experiments/document_processing/run_experiment_01b.py --feature picture --only S10 S16 S17 S18 S22 S24 S25
+experiments/document_processing/.venv/bin/python experiments/document_processing/run_experiment_01b.py --feature chart --only S10
+```
+
+Picture S15 has to finish and be read before the other picture pages. Chart S10 is the feasibility sample; S11–S14 wait on that result. Expect CPU generation near one minute per formula crop, and much longer on pages that contain several crops. If the chart model runs out of memory, record that and stop.
+
+## Limitations still open
+
+- No extractor is selected.
+- Formula LaTeX from CodeFormulaV2 is structurally useful on the single-formula slide and unreliable on the multi-formula and two-column slides. Token spacing is split. S07 contains duplicated and truncated math.
+- Picture description and chart extraction have no quality result.
+- Both tested VLMs ran on CPU through Transformers. MPS was removed by the engine. MLX was not used.
+- S09, S23, S24, and S25 have no formula output. S15 has no picture output.
+- Demo tests that need Ollama or a FastEmbed download were not run again for this experiment. The offline demo tests from the V1 baseline were not repeated.
+- Raw Markdown, JSON, logs, and sample pages stay under `data/` and are not in Git.

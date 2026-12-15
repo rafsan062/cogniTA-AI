@@ -1,6 +1,6 @@
 # Experiment 01B
 
-Docling formula enrichment, picture description, and chart extraction, each enabled alone on the Experiment 01 pipeline. Formula enrichment is a partial run. Picture description and chart extraction start with one feasibility sample each.
+Docling formula enrichment, picture description, and chart extraction, each enabled alone on the Experiment 01 pipeline. Formula enrichment finished S05–S08 and was stopped during S09. Picture description was stopped during S15 with no output. Chart extraction was not started. Resume commands are in the report.
 
 | Item | Location |
 | --- | --- |

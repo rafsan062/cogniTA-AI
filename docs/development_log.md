@@ -59,23 +59,33 @@ No method was selected. Raw outputs remain in `data/experiments/document_process
 
 ## Experiment 01B
 
-**Status: formula enrichment partial. Picture description and chart extraction not finished.**
+**Status: stopped. Formula outputs exist for S05–S08. Picture and chart enrichment have no extraction outputs.**
 
-Script: `experiments/document_processing/run_experiment_01b.py`, same Python 3.13 environment and Docling 2.159.0 pin as Experiment 01. No new packages. `mlx-vlm` and `bitsandbytes` are unavailable. Remote services stay off.
+Script: `experiments/document_processing/run_experiment_01b.py`, same Python 3.13 environment and Docling 2.159.0 pin as Experiment 01. No new packages. `mlx-vlm` and `bitsandbytes` are unavailable. Remote services stay off. The demo was not changed, and the offline demo tests were not re-run.
 
-Formula enrichment uses `docling-project/CodeFormulaV2` through the Transformers engine on CPU. AUTO_INLINE found no MLX export, then dropped MPS because that engine only lists CPU, CUDA, and XPU. Generation was about 0.8 tokens/s, roughly a minute per formula crop. That CPU decode is the bottleneck. Experiment 01 left `<!-- formula-not-decoded -->` on these pages; the completed enriched files no longer contain that placeholder.
+Formula enrichment uses `docling-project/CodeFormulaV2` through Transformers on CPU. AUTO_INLINE found no MLX export, then dropped MPS because that engine only lists CPU, CUDA, and XPU. Generation stayed under 1 token/s. One crop takes about a minute. S07 took 875.528 s because it ran two batches (5 crops, then 3). That CPU decode is the bottleneck. Experiment 01 left `<!-- formula-not-decoded -->` on these pages; the completed enriched files no longer contain that placeholder.
 
-The formula work is three separate runs, recorded in `docs/experiments/experiment_01b/experiment_01b_report.md` and in git-ignored `formula_recovered_timings.json`:
+Three formula runs, kept separate in `docs/experiments/experiment_01b/experiment_01b_report.md`:
 
-- Smoke S05, 101.1 s including model download, peak RSS 1241 MiB. Its metrics file is still `formula_metrics.json`. The Markdown was later overwritten.
-- Uninstrumented file births for S06, S07, and S08 between the smoke test and the next batch. No elapsed times. A process check did not confirm the writer. S07 and S08 on disk are these files.
-- Instrumented batch, 16:09–16:15. S05 71.7 s and S06 200.5 s, then the process stopped during a 5-crop CPU batch on S07. Exit code unknown. One leaked semaphore at shutdown. S09 and S23–S25 were not started.
+- Smoke S05, 101.1 s including model download, peak RSS 1241 MiB. `formula_metrics.json` is still this run. The Markdown was later overwritten.
+- Batch 15:44:38–16:09:39. S05 68.832 s, S06 225.074 s, S07 875.528 s, S08 298.984 s. S09 was stopped as a 4-crop CPU batch started. No S09 file. S23–S25 were not started. Exit code unknown. One leaked semaphore.
+- Batch 16:09:44–16:15:24. Rewrote S05 (71.742 s) and S06 (200.486 s), then stopped during S07. S07 and S08 on disk are the 15:44 files.
 
 Accuracy against the page images: S05’s single loss formula matches the slide apart from split identifier tokens. S06 attaches the linear kernel formula to the polynomial section and collapses that formula’s left-hand side; the radial-basis formula matches. S07 duplicates the sigmoid, drops one partial, and emits a truncated product with unbalanced delimiters. S08 recovers the residual-sum formulas, drops the leading factor of the normal equation on a clipped scan line, and flattens inline hats in the prose.
 
-`formula.log` stopped after nine lines. Flushing that file on the OneDrive tree raised `OSError: [Errno 11] Resource deadlock avoided`. The terminal still received the messages, each with a logging traceback. The script now logs under `/tmp/cognita_experiment_01b/` and writes metrics after every sample.
+Picture description on S15 downloaded `HuggingFaceTB/SmolVLM-256M-Instruct` in 69.72 s, loaded it on CPU in 0.23 s, and was stopped about 15 s after generation started. MLX was not installed, so AUTO_INLINE used Transformers and then removed MPS. No picture Markdown, JSON, or tokens/s measurement. Chart extraction (`ibm-granite/granite-vision-4.1-4b`, feasibility sample S10) was not started. An out-of-memory result on the 16 GB machine would be a real failure and is not a reason to call a paid API.
 
-Picture description and chart extraction are next, one feasibility sample each (S15, then S10), before the remaining samples. The chart model is a 4B vision model and may run out of memory on this 16 GB machine.
+`formula.log` kept nine lines. Flushing it on the OneDrive tree raised `OSError: [Errno 11] Resource deadlock avoided`, the same errno as `.git/COMMIT_EDITMSG`. The script now logs under `/tmp/cognita_experiment_01b/`, checkpoints metrics after each sample, and writes each invocation under `runs/` so a resume does not drop samples already stored in the metrics file.
+
+## Outstanding tasks
+
+- Finish formula enrichment for S09, S23, S24, and S25. Leave S05–S08 in place unless a new timed copy is required.
+- Finish picture description, starting again at S15, then S10, S16, S17, S18, S22, S24, and S25. Read S15 before the rest.
+- Run chart extraction on S10 before S11–S14. Record an out-of-memory failure if it happens.
+- Choose an extractor only after those runs. None is selected.
+- Demo tests that need Ollama (`tests.test_retrieval`, `tests.test_socratic.LiveTutorTest`) or a FastEmbed download (`tests.test_backends.FastEmbedIndexTests`) are still unrun. Two local demo environments remain: `./venv` (Python 3.14.5, demo packages installed) and `./.venv` (Python 3.14.0, demo packages absent).
+
+Resume commands are in `docs/experiments/experiment_01b/experiment_01b_report.md`.
 
 ## Canvas Ingestion & Content Selection Engine (V1 Stages 1–5)
 
