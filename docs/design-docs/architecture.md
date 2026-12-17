@@ -2,13 +2,14 @@
 
 14 December 2026. This file describes what is in the repository now. Earlier architecture sketches are archived in `docs/archive/preliminary-design/`. Decision status is in `design_decisions.md`.
 
-CogniTA AI V1 is the course tutor and Canvas ingestion effort for Seattle University CPSC 5310 Machine Learning. An automated cartridge ingestion engine is not implemented yet. A Streamlit demo tutors from curated Markdown. A separate document-processing experiment has compared two PDF extractors on 25 lecture pages.
+CogniTA AI V1 is the course tutor and Canvas ingestion effort for Seattle University CPSC 5310 Machine Learning. On 14 December, before the ingestion commit, this paragraph said the cartridge engine was not implemented. Stages 1–5 are now in `src/cognita/ingestion/canvas/`. `demo_project/` tutors from curated Markdown. Document-processing experiments have compared PDF extractors on 25 lecture pages. The historical prototype, with three tutoring modes, is the latest commit of `cogniTA-AI-Demo` (`493123e`), not `demo_project/`.
 
 ## Repository layout
 
 | Path | Role |
 | --- | --- |
-| `demo_project/` | Working tutor. Untracked. Reads Markdown only. |
+| `demo_project/` | Tutor tree in this repository. Reads Markdown only. One Socratic prompt. Not the historical prototype. |
+| `src/cognita/ingestion/canvas/` | Canvas ingestion Stages 1–5. |
 | `data/` | Private course material. Git-ignored. Canvas export, export analysis, experiment samples, and raw experiment outputs. |
 | `experiments/` | Reusable experiment code and pinned environments. |
 | `docs/` | Architecture, decisions, literature, experiment reports, and the development log. |
@@ -29,11 +30,11 @@ CogniTA AI V1 is the course tutor and Canvas ingestion effort for Seattle Univer
 
 The demo course folder holds a small set of curated Markdown files and three Week 1 PDFs. It is not the full Canvas export.
 
-The literature synthesis discusses Grounded, Transparent, and Socratic modes. The demo implements the single Socratic prompt above.
+The literature synthesis discusses Grounded, Transparent, and Socratic modes. `demo_project/` implements the single Socratic prompt above. Those three modes are implemented in `cogniTA-AI-Demo` at `493123e`.
 
 ## Course export, inspected
 
-`data/extracted_course` is an IMS Common Cartridge 1.1 export of CPSC 5310 01 26WQ (Canvas course 1631927), exported 2026-12-01. The inspection write-up is `data/canvas_export_analysis.md`. No ingestion code consumes that cartridge yet.
+`data/extracted_course` is an IMS Common Cartridge 1.1 export of CPSC 5310 01 26WQ (Canvas course 1631927), exported 2026-12-01. The full inspection, including answer-key names, stays in git-ignored `data/canvas_export_analysis.md`. A sanitized account is `docs/research/canvas_export_inspection.md`. The ingestion engine reads a cartridge of this shape. It does not extract PDF text.
 
 ## Document-processing experiment
 

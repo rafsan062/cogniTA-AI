@@ -2,7 +2,7 @@
 
 Socratic teaching assistant for Seattle University CPSC 5310 Machine Learning.
 
-This repository is the V1 development baseline as of 14 December 2026. The working branch is `main`, tracking `origin/main` at `https://github.com/rafsan062/cogniTA-AI.git`.
+This repository is the V1 development line for CogniTA AI. `main` is the 14 December baseline (`9f20586`). Later ingestion and Experiment 01B notes are on `feat/canvas-ingestion-engine`. The history, including the separate proof of concept at https://github.com/rafsan062/cogniTA-AI-Demo, is `docs/project_history.md`.
 
 ## Status
 
@@ -33,9 +33,11 @@ Experiment 01 compared PyMuPDF native text extraction with Docling’s standard 
 | `data/` | Private course export, analysis, samples, and raw results. Git-ignored. |
 | `docs/design-docs/` | Current architecture and decision status |
 | `docs/archive/preliminary-design/` | Earlier design notes, kept unchanged |
+| `docs/research/` | Sanitized inspection, experiment record, validation evidence, and open questions |
 | `docs/research/literature_review/` | 14 December 2026 reviews |
 | `docs/experiments/experiment_01/` | Experiment 01 report |
 | `docs/experiments/experiment_01b/` | Experiment 01B report and resume steps |
+| `docs/project_history.md` | Full history, with historical notes separated from current results |
 | `docs/development_log.md` | What has been completed |
 
 ## Development workflow

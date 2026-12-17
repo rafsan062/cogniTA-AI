@@ -1,6 +1,6 @@
 # Development log
 
-Work recorded for the CogniTA AI V1 baseline on 14 December 2026. Status words match `docs/design-docs/design_decisions.md`.
+Work recorded for the CogniTA AI V1 baseline on 14 December 2026. Status words match `docs/design-docs/design_decisions.md`. The longer history, including the May design notes, the four locally stored papers (TutorBench, KELE, SOCREVAL, and the Agentic RAG survey), and the proof of concept in `cogniTA-AI-Demo`, is in `docs/project_history.md`. That file separates historical proposals from results measured here.
 
 ## Preliminary design
 
@@ -25,7 +25,7 @@ Findings recorded there:
 - The export still contains CPSC 5305 / Fall 2021 material, unpublished pages, decorative images, and instructor-only files (answer keys, completed notebooks, `exam/`, and objective quiz response conditions). The analysis lists them and recommends keeping them out of a student index.
 - A few page links do not resolve inside this cartridge, including DC8, a Reinforcement Learning assignment from an earlier course id, and a wiki reference whose id is the literal `ml`.
 
-The analysis ends with an 11-step resolution order. That order is inspection guidance. It is not implemented.
+The analysis ends with an 11-step resolution order. When that sentence was written, the order was inspection guidance and no ingestion code existed. The 14 December engine on `feat/canvas-ingestion-engine` later implements the same conventions in course-agnostic form: hidden files stay eligible, hashes beat basenames, `-N` hrefs are followed, and answer-key structures and conferencing secrets are stripped. The private analysis file was not rewritten. A sanitized account is `docs/research/canvas_export_inspection.md`.
 
 ## Sample selection
 
@@ -101,7 +101,7 @@ Package: `src/cognita/ingestion/canvas/` (`pyproject.toml`, Pydantic v2 contract
   - **Stage 5 (`export.py`, `pipeline.py`):** Belt-and-suspenders export safety checks (`ExportSafetyError`) and versioned outputs (`manifest.v1.json`, `canvas_native.v1.jsonl`, `course_graph.v1.json`, `review_queue.v1.json`, `exclusion_audit.v1.json`, `diagnostics.v1.json`) via `ingest_canvas_course()`.
 - **Tests & real-export validation:**
   - `tests/canvas_ingestion/`: **30/30 passing** (`0.79s` on Python 3.14, pytest 9.2).
-  - Validated end-to-end against the local 446 MiB Canvas `.imscc` export (~1.7–1.9s, identical parity with `data/extracted_course/`): 454 evaluated items → 90 `AUTO_INCLUDE` (31 wiki pages, 37 assignments, 22 deduplicated file assets; 15 embedded visuals preserved), 116 `NEEDS_REVIEW` (8 quizzes, 12 restricted exam/solution docs, 96 unlinked `TIER_4` docs), 248 `AUTO_EXCLUDE` (including 13 restricted notebooks/archives caught via filename and nested ZIP central-directory peek). Verified 0 secret/answer-key leaks, 10 active units with restricted links neutralized, and 0 dangling `cognita://` URIs across all 6 emitted artifacts.
+  - Validated end-to-end against the local Canvas export (`.imscc` 413,693,812 bytes; unpacked tree 446,608,057 bytes, 426 MiB; ~1.7–1.9s; identical counts for the zip and the unpacked directory): 454 evaluated items → 90 `AUTO_INCLUDE` (31 wiki pages, 37 assignments, 22 deduplicated file assets; 15 embedded visuals preserved), 116 `NEEDS_REVIEW` (8 quizzes, 12 restricted exam/solution docs, 96 unlinked `TIER_4` docs), 248 `AUTO_EXCLUDE` (including 13 restricted notebooks/archives caught via filename and nested ZIP central-directory peek). Verified 0 secret/answer-key leaks, 10 active units with restricted links neutralized, and 0 dangling `cognita://` URIs across all 6 emitted artifacts.
 - **Limitations & outstanding tasks:** Generic OS/camera image filenames (`Screenshot ...png`, `IMG_....jpg`) conservatively default to `POTENTIALLY_EDUCATIONAL`; unlinked non-instructional PDFs in `TIER_4` require review; heuristic role labels are advisory; concrete AI `ContentClassifier` model integration, multi-course validation, downstream pipeline/UI wiring, and incremental ingestion remain open.
 
 ## Documentation baseline
